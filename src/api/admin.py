@@ -6,6 +6,7 @@ from django import forms
 from django.contrib import admin
 from django.contrib.admin.templatetags.admin_urls import admin_urlname
 from django.db.models import QuerySet
+from django.db.models.functions import Now
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import resolve_url
 from django.utils.encoding import smart_str
@@ -259,6 +260,10 @@ class ArticleAdmin(admin.ModelAdmin):
             obj.audited = True
         super().save_model(request, obj, form, change)
 
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
+        """Soft delete in bulk too: `QuerySet.delete()` skips the model's `delete()` and removes the rows for good."""
+        queryset.update(is_deleted=True, updated_at=Now())
+
 
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
@@ -271,6 +276,10 @@ class ReportAdmin(admin.ModelAdmin):
     def get_queryset(self, request: HttpRequest) -> QuerySet:
         """Return the queryset with related fields prefetched."""
         return super().get_queryset(request).select_related("news_site")
+
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
+        """Soft delete in bulk too: `QuerySet.delete()` skips the model's `delete()` and removes the rows for good."""
+        queryset.update(is_deleted=True, updated_at=Now())
 
 
 @admin.register(NewsSite)
@@ -301,8 +310,6 @@ admin.site.register(Author)
 admin.site.register(Socials)
 
 # Other customizations
-# The bulk delete calls `QuerySet.delete()`, which skips the soft delete of news items and removes them for good.
-admin.site.disable_action("delete_selected")
 admin.site.site_title = "SNAPI Admin"
 admin.site.site_header = "SNAPI Admin"
 admin.site.index_title = "Home"

@@ -8,7 +8,7 @@ from django.db import connection
 from django.test.client import Client
 from django.test.utils import CaptureQueriesContext
 
-from api.models import Article, Author, Blog, Event, Launch, NewsSite, Provider
+from api.models import Article, Author, Blog, Event, Launch, NewsSite, Provider, Report
 
 FILTERS = ["launches", "events", "authors"]
 
@@ -107,9 +107,29 @@ class TestNewsItemAdminChangelist:
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("model", ["article", "blog", "report"])
-def test_bulk_delete_is_not_offered(admin_client: Client, model: str) -> None:
-    """News items are soft deleted; the bulk delete action would remove them from the database."""
-    response = admin_client.get(f"/admin/api/{model}/")
+@pytest.mark.parametrize("model", [Article, Blog, Report])
+def test_bulk_delete_is_a_soft_delete(admin_client: Client, model: type[Article] | type[Blog] | type[Report]) -> None:
+    news_site = NewsSite.objects.create(name="News Site")
+    items = [
+        model.objects.create(
+            title=f"Item {i}",
+            url=f"https://example.com/{i}",
+            image_url=f"https://example.com/{i}.png",
+            news_site=news_site,
+            published_at="2021-01-01T00:00:00Z",
+        )
+        for i in range(3)
+    ]
+    author = Author.objects.create(name="Author")
+    items[0].authors.add(author)
+    selected = [item.pk for item in items[:2]]
 
-    assert "delete_selected" not in response.context["cl"].model_admin.get_actions(response.wsgi_request)
+    response = admin_client.post(
+        f"/admin/api/{model._meta.model_name}/",
+        {"action": "delete_selected", "_selected_action": selected, "post": "yes"},
+    )
+
+    assert response.status_code == 302
+    assert model.objects.count() == 3
+    assert set(model.objects.filter(is_deleted=True).values_list("pk", flat=True)) == set(selected)
+    assert list(items[0].authors.all()) == [author]
