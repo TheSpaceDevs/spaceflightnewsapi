@@ -27,12 +27,10 @@ class FakeSource:
 
 @pytest.fixture
 def news_site() -> Iterator[NewsSite]:
-    # The importer caches news sites and authors per process; the database is rolled back after each test.
+    # The importer caches news sites per process; the database is rolled back after each test.
     _news_items._get_news_site.cache_clear()
-    _news_items._get_author.cache_clear()
     yield NewsSite.objects.create(name="SpaceDaily")
     _news_items._get_news_site.cache_clear()
-    _news_items._get_author.cache_clear()
 
 
 def _article(news_site: NewsSite, title: str, url: str) -> ArticleSchema:
@@ -79,6 +77,22 @@ class TestFetchNews:
         # GlitchTip groups logged errors by their message template, so the URL must not be part of it.
         assert errors[0].msg == "Error processing %s from %s"
         assert errors[0].exc_info is not None
+
+    def test_a_failing_first_item_does_not_break_its_author(
+        self, news_site: NewsSite, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # The author is created for the failing item and rolled back with it; the next item must create it again.
+        articles = [
+            _article(news_site, "B" * 600, "https://spacedaily.com/too-long/"),
+            _article(news_site, "Last", "https://spacedaily.com/last/"),
+        ]
+        monkeypatch.setattr(_news_items, "sources", [FakeSource(articles)])
+
+        fetch_news()
+
+        article = Article.objects.get()
+        assert article.title == "Last"
+        assert [author.name for author in article.authors.all()] == ["Space Daily Editorial Team"]
 
     def test_a_failing_source_is_logged_by_name(
         self, news_site: NewsSite, monkeypatch: pytest.MonkeyPatch, caplog: Any
