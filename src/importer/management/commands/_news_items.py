@@ -12,7 +12,8 @@ from api.models import Article, Author, Blog, NewsSite, Report
 logger = logging.getLogger(__name__)
 
 
-@lru_cache
+# Not cached: an author created for an item that then fails is rolled back with it, and a cached copy would break
+# every later item by that author.
 def _get_author(author_name: str) -> Author:
     author_name = author_name.strip()
     author = Author.objects.filter(name=author_name).first()
