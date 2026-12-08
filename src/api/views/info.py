@@ -12,7 +12,7 @@ class InfoView(APIView):
     authentication_classes = []
 
     def _get_news_sites(self) -> list[str]:
-        news_sites = NewsSite.objects.all().order_by("name")
+        news_sites = NewsSite.objects.filter(is_deleted=False).order_by("name")
         sites = [site.name for site in news_sites]
 
         return sites

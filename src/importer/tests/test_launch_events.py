@@ -119,3 +119,10 @@ class TestLaunchLibraryImport:
 
         with pytest.raises(ValueError, match="Launch Library 2 provider does not exist"):
             fetch(client=FakeLaunchLibrary([[]]).client())
+
+    def test_deleted_provider(self, provider: Provider, endpoint: str) -> None:
+        fetch, *_ = ENDPOINTS[endpoint]
+        provider.delete()
+
+        with pytest.raises(ValueError, match="is deleted"):
+            fetch(client=FakeLaunchLibrary([[]]).client())
