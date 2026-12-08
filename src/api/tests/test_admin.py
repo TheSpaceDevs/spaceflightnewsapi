@@ -8,7 +8,7 @@ from django.db import connection
 from django.test.client import Client
 from django.test.utils import CaptureQueriesContext
 
-from api.models import Article, Author, Blog, Event, Launch, NewsSite, Provider
+from api.models import Article, Author, Blog, Event, Launch, NewsSite, Provider, Report
 
 FILTERS = ["launches", "events", "authors"]
 
@@ -104,3 +104,59 @@ class TestNewsItemAdminChangelist:
 
         assert "<script>alert(1)</script>" not in content
         assert "&lt;script&gt;alert(1)&lt;/script&gt; 0" in content
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("model", [Article, Blog, Report])
+def test_bulk_delete_is_a_soft_delete(admin_client: Client, model: type[Article] | type[Blog] | type[Report]) -> None:
+    news_site = NewsSite.objects.create(name="News Site")
+    items = [
+        model.objects.create(
+            title=f"Item {i}",
+            url=f"https://example.com/{i}",
+            image_url=f"https://example.com/{i}.png",
+            news_site=news_site,
+            published_at="2021-01-01T00:00:00Z",
+        )
+        for i in range(3)
+    ]
+    author = Author.objects.create(name="Author")
+    items[0].authors.add(author)
+    selected = [item.pk for item in items[:2]]
+
+    response = admin_client.post(
+        f"/admin/api/{model._meta.model_name}/",
+        {"action": "delete_selected", "_selected_action": selected, "post": "yes"},
+    )
+
+    assert response.status_code == 302
+    assert model.objects.count() == 3
+    assert set(model.objects.filter(is_deleted=True).values_list("pk", flat=True)) == set(selected)
+    assert list(items[0].authors.all()) == [author]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("bulk", [False, True])
+def test_deleting_a_news_site_is_a_soft_delete(admin_client: Client, bulk: bool) -> None:
+    deleted, kept = NewsSite.objects.create(name="Deleted"), NewsSite.objects.create(name="Kept")
+    for model in (Article, Blog, Report):
+        for news_site in (deleted, kept):
+            model.objects.create(
+                title=f"{model.__name__} of {news_site}",
+                url=f"https://example.com/{model.__name__}/{news_site}",
+                image_url="https://example.com/image.png",
+                news_site=news_site,
+                published_at="2021-01-01T00:00:00Z",
+            )
+
+    if bulk:
+        data = {"action": "delete_selected", "_selected_action": [deleted.pk], "post": "yes"}
+        response = admin_client.post("/admin/api/newssite/", data)
+    else:
+        response = admin_client.post(f"/admin/api/newssite/{deleted.pk}/delete/", {"post": "yes"})
+
+    assert response.status_code == 302
+    assert list(NewsSite.objects.filter(is_deleted=True)) == [deleted]
+    for model in (Article, Blog, Report):
+        assert model.objects.count() == 2
+        assert list(model.objects.filter(is_deleted=True).values_list("news_site", flat=True)) == [deleted.pk]

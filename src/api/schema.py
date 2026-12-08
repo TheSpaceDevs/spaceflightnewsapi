@@ -21,12 +21,13 @@ class ArticleType(DjangoObjectType):
     def get_queryset(cls, queryset, info):
         return (
             queryset.exclude(is_deleted=True)
+            .exclude(news_site__is_deleted=True)
             .order_by("-published_at")
             .select_related("news_site")
             .prefetch_related(
-                "launches",
-                "events",
-                Prefetch("authors", queryset=Author.objects.select_related("socials")),
+                Prefetch("launches", queryset=Launch.objects.filter(is_deleted=False)),
+                Prefetch("events", queryset=Event.objects.filter(is_deleted=False)),
+                Prefetch("authors", queryset=Author.objects.filter(is_deleted=False).select_related("socials")),
             )
         )
 
@@ -42,12 +43,13 @@ class BlogType(DjangoObjectType):
     def get_queryset(cls, queryset, info):
         return (
             queryset.exclude(is_deleted=True)
+            .exclude(news_site__is_deleted=True)
             .order_by("-published_at")
             .select_related("news_site")
             .prefetch_related(
-                "launches",
-                "events",
-                Prefetch("authors", queryset=Author.objects.select_related("socials")),
+                Prefetch("launches", queryset=Launch.objects.filter(is_deleted=False)),
+                Prefetch("events", queryset=Event.objects.filter(is_deleted=False)),
+                Prefetch("authors", queryset=Author.objects.filter(is_deleted=False).select_related("socials")),
             )
         )
 
@@ -63,10 +65,11 @@ class ReportType(DjangoObjectType):
     def get_queryset(cls, queryset, info):
         return (
             queryset.exclude(is_deleted=True)
+            .exclude(news_site__is_deleted=True)
             .order_by("-published_at")
             .select_related("news_site")
             .prefetch_related(
-                Prefetch("authors", queryset=Author.objects.select_related("socials")),
+                Prefetch("authors", queryset=Author.objects.filter(is_deleted=False).select_related("socials")),
             )
         )
 

@@ -6,6 +6,7 @@ from django import forms
 from django.contrib import admin
 from django.contrib.admin.templatetags.admin_urls import admin_urlname
 from django.db.models import QuerySet
+from django.db.models.functions import Now
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import resolve_url
 from django.utils.encoding import smart_str
@@ -36,6 +37,17 @@ class RelatedFieldAjaxListFilter(JetRelatedFieldAjaxListFilter):
 
         queryset = field.remote_field.model._default_manager.filter(pk__in=selected)
         return [(item.pk, smart_str(item)) for item in queryset]
+
+
+class SoftDeleteAdmin(admin.ModelAdmin):
+    """Deleting, one or in bulk, only marks rows as deleted: `QuerySet.delete()` would skip the model's `delete()`."""
+
+    list_display = ("__str__", "is_deleted")
+    list_filter = ("is_deleted",)
+
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
+        for obj in queryset:
+            obj.delete()
 
 
 class ArticleForm(forms.ModelForm):
@@ -259,6 +271,10 @@ class ArticleAdmin(admin.ModelAdmin):
             obj.audited = True
         super().save_model(request, obj, form, change)
 
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
+        """Soft delete in bulk too: `QuerySet.delete()` skips the model's `delete()` and removes the rows for good."""
+        queryset.update(is_deleted=True, updated_at=Now())
+
 
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
@@ -272,10 +288,14 @@ class ReportAdmin(admin.ModelAdmin):
         """Return the queryset with related fields prefetched."""
         return super().get_queryset(request).select_related("news_site")
 
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
+        """Soft delete in bulk too: `QuerySet.delete()` skips the model's `delete()` and removes the rows for good."""
+        queryset.update(is_deleted=True, updated_at=Now())
+
 
 @admin.register(NewsSite)
-class NewsSiteAdmin(admin.ModelAdmin):
-    list_display = ("name", "id")
+class NewsSiteAdmin(SoftDeleteAdmin):
+    list_display = ("name", "id", "is_deleted")
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = None) -> HttpResponse:
         """Customize the title of the news site admin view."""
@@ -283,22 +303,22 @@ class NewsSiteAdmin(admin.ModelAdmin):
         return super().changelist_view(request, extra_context)
 
 
-# Models that can be registered as is
 @admin.register(Event)
-class EventAdmin(admin.ModelAdmin):
-    list_display = ("name",)
+class EventAdmin(SoftDeleteAdmin):
+    list_display = ("name", "is_deleted")
     search_fields = ["name", "event_id"]
 
 
 @admin.register(Launch)
-class LaunchAdmin(admin.ModelAdmin):
-    list_display = ("name",)
+class LaunchAdmin(SoftDeleteAdmin):
+    list_display = ("name", "is_deleted")
     search_fields = ["name", "launch_id"]
 
 
-admin.site.register(Provider)
-admin.site.register(Author)
-admin.site.register(Socials)
+# Models that only need the soft delete
+admin.site.register(Provider, SoftDeleteAdmin)
+admin.site.register(Author, SoftDeleteAdmin)
+admin.site.register(Socials, SoftDeleteAdmin)
 
 # Other customizations
 admin.site.site_title = "SNAPI Admin"
