@@ -37,9 +37,13 @@ client_options: ClientOptions = {
 
 def _get_provider() -> Provider:
     try:
-        return Provider.objects.get(name="Launch Library 2")
+        # A deleted provider's launches and events are hidden; importing would only add more hidden ones.
+        return Provider.objects.get(name="Launch Library 2", is_deleted=False)
     except Provider.DoesNotExist:
-        raise ValueError("Launch Library 2 provider does not exist. Please create it before running this command.")
+        raise ValueError(
+            "Launch Library 2 provider does not exist or is deleted. Please create or restore it before running this "
+            "command."
+        )
 
 
 def _import[M: (Launch, Event)](

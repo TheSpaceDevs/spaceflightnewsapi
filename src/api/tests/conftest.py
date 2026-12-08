@@ -1,4 +1,3 @@
-from random import randrange
 from uuid import uuid4
 
 import pytest
@@ -67,7 +66,8 @@ def articles(news_sites: list[NewsSite], launches: list[Launch], events: list[Ev
             summary=f"Description {i}",
             url=f"https://example.com/{i}",
             image_url=f"https://example.com/{i}.png",
-            news_site=news_sites[randrange(NUMBER_OF_NEWS_SITES)],
+            # Spread evenly, so every site has a few articles and fits on one page.
+            news_site=news_sites[i % NUMBER_OF_NEWS_SITES],
             published_at="2021-01-01T00:00:00Z",
             updated_at="2021-01-01T00:00:00Z",
         )

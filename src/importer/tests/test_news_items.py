@@ -94,6 +94,18 @@ class TestFetchNews:
         assert article.title == "Last"
         assert [author.name for author in article.authors.all()] == ["Space Daily Editorial Team"]
 
+    def test_items_of_a_deleted_news_site_are_skipped(
+        self, news_site: NewsSite, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        news_site.delete()
+        monkeypatch.setattr(
+            _news_items, "sources", [FakeSource([_article(news_site, "New", "https://spacedaily.com/new/")])]
+        )
+
+        fetch_news()
+
+        assert not Article.objects.exists()
+
     def test_a_failing_source_is_logged_by_name(
         self, news_site: NewsSite, monkeypatch: pytest.MonkeyPatch, caplog: Any
     ) -> None:
