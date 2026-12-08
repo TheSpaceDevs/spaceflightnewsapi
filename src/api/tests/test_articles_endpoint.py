@@ -86,9 +86,9 @@ class TestArticlesEndpoint:
         assert response.status_code == 200
 
         data = response.json()
-        assert data["results"][0]["title"] == filtered_articles[0].title
-        assert data["results"][0]["news_site"] == news_sites[0].name
-        assert len(data["results"]) == len(filtered_articles)
+        # The articles share a publication time, so their order isn't fixed.
+        assert sorted(article["title"] for article in data["results"]) == sorted(a.title for a in filtered_articles)
+        assert {article["news_site"] for article in data["results"]} == {news_sites[0].name}
 
     def test_get_articles_by_multiple_news_sites(
         self, client: Client, articles: list[Article], news_sites: list[NewsSite]

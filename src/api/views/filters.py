@@ -189,26 +189,25 @@ class BaseFilter(FilterSet):
 
 
 class DocsFilter(BaseFilter):
+    # Deleted launches and events aren't shown on documents, so the filters ignore them too.
     launch = UUIDInFilter(
         field_name="launches__launch_id",
-        lookup_expr="in",
+        method="filter_related",
         help_text="Search for all documents related to a specific launch using its Launch Library 2 ID.",
     )
     event = NumberInFilter(
         field_name="events__event_id",
-        lookup_expr="in",
+        method="filter_related",
         help_text="Search for all documents related to a specific event using its Launch Library 2 ID.",
     )
     has_launch = BooleanFilter(
         field_name="launches",
-        lookup_expr="isnull",
-        exclude=True,
+        method="filter_has_related",
         label="Get all documents that have a related launch.",
     )
     has_event = BooleanFilter(
         field_name="events",
-        lookup_expr="isnull",
-        exclude=True,
+        method="filter_has_related",
         label="Get all documents that have a related event.",
     )
     is_featured = BooleanFilter(
@@ -216,6 +215,19 @@ class DocsFilter(BaseFilter):
         lookup_expr="exact",
         label="Get all documents that are featured.",
     )
+
+    @staticmethod
+    def filter_related(queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
+        relation = name.split(LOOKUP_SEP)[0]
+        # One `filter()` call, so both conditions apply to the same related row.
+        return queryset.filter(**{f"{name}__in": value, f"{relation}__is_deleted": False})
+
+    @staticmethod
+    def filter_has_related(queryset: QuerySet[Any], name: str, value: bool) -> QuerySet[Any]:
+        related = queryset.model._meta.get_field(name).related_model._default_manager.filter(  # type: ignore[union-attr]
+            is_deleted=False, **{queryset.model._meta.get_field(name).related_query_name(): OuterRef("pk")}
+        )
+        return queryset.filter(Exists(related)) if value else queryset.exclude(Exists(related))
 
 
 class SearchFilter(filters.SearchFilter):

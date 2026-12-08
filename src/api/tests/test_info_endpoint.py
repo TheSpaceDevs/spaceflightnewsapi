@@ -24,3 +24,11 @@ class TestInfoEndpoint:
         data = response.json()
 
         assert all(site.name in data["news_sites"] for site in news_sites)
+
+
+@pytest.mark.django_db
+def test_deleted_news_sites_are_not_listed(client: Client) -> None:
+    NewsSite.objects.create(name="Kept")
+    NewsSite.objects.create(name="Deleted", is_deleted=True)
+
+    assert client.get("/v4/info/").json()["news_sites"] == ["Kept"]

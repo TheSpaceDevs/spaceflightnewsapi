@@ -22,8 +22,9 @@ from django.contrib import admin
 from django.urls import include, re_path
 from django.views.decorators.csrf import csrf_exempt
 from graphene.validation import depth_limit_validator  # type: ignore
-from graphene_django.views import GraphQLView  # type: ignore
 from health_check.views import HealthCheckView
+
+from api.views.graphql import ThrottledGraphQLView
 
 urlpatterns = [
     # Jet URLs
@@ -32,7 +33,7 @@ urlpatterns = [
     # GraphQL URLs
     re_path(
         r"^v4/graphql/",
-        csrf_exempt(GraphQLView.as_view(graphiql=True, validation_rules=[depth_limit_validator(max_depth=6)])),
+        csrf_exempt(ThrottledGraphQLView.as_view(graphiql=True, validation_rules=[depth_limit_validator(max_depth=6)])),
     ),
     # API URLs
     re_path(r"^v4/", include(("api.urls", "api"), namespace="v4")),
