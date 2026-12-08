@@ -1539,7 +1539,7 @@ wheels = [
 
 [[package]]
 name = "snapy"
-version = "4.37.1"
+version = "4.38.0"
 source = { virtual = "." }
 dependencies = [
     { name = "django" },
@@ -1552,7 +1552,6 @@ dependencies = [
     { name = "djangorestframework" },
     { name = "drf-spectacular" },
     { name = "environs", extra = ["django"] },
-    { name = "feedparser" },
     { name = "granian" },
     { name = "graphene-django" },
     { name = "harvester" },
@@ -1560,10 +1559,8 @@ dependencies = [
     { name = "httpx" },
     { name = "markdown" },
     { name = "psycopg2-binary" },
-    { name = "pyyaml" },
     { name = "redis" },
     { name = "sentry-sdk" },
-    { name = "uritemplate" },
 ]
 
 [package.dev-dependencies]
@@ -1596,7 +1593,6 @@ requires-dist = [
     { name = "djangorestframework", specifier = ">=3.18.3" },
     { name = "drf-spectacular", specifier = ">=0.27.2" },
     { name = "environs", extras = ["django"], specifier = ">=15.2.0" },
-    { name = "feedparser", specifier = ">=6.0.14" },
     { name = "granian", specifier = ">=2.8.9" },
     { name = "graphene-django", specifier = ">=3.2.2" },
     { name = "harvester", specifier = ">=0.18.1", index = "https://pypi.thespacedevs.com/simple/" },
@@ -1604,10 +1600,8 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "markdown", specifier = ">=3.11.4" },
     { name = "psycopg2-binary", specifier = ">=2.9.13" },
-    { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "redis", specifier = ">=8.2.0" },
     { name = "sentry-sdk", specifier = ">=3.0.2" },
-    { name = "uritemplate", specifier = ">=4.1.1" },
 ]
 
 [package.metadata.requires-dev]
