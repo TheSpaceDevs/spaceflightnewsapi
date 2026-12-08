@@ -13,6 +13,7 @@ from api.views.filters import DocsFilter, SearchFilter
 class ArticleViewSet(viewsets.ReadOnlyModelViewSet):  # type: ignore
     queryset = (
         Article.objects.exclude(is_deleted=True)
+        .exclude(news_site__is_deleted=True)
         .prefetch_related(
             Prefetch("launches", queryset=Launch.objects.select_related("provider")),
             Prefetch("events", queryset=Event.objects.select_related("provider")),

@@ -21,6 +21,7 @@ class ArticleType(DjangoObjectType):
     def get_queryset(cls, queryset, info):
         return (
             queryset.exclude(is_deleted=True)
+            .exclude(news_site__is_deleted=True)
             .order_by("-published_at")
             .select_related("news_site")
             .prefetch_related(
@@ -42,6 +43,7 @@ class BlogType(DjangoObjectType):
     def get_queryset(cls, queryset, info):
         return (
             queryset.exclude(is_deleted=True)
+            .exclude(news_site__is_deleted=True)
             .order_by("-published_at")
             .select_related("news_site")
             .prefetch_related(
@@ -63,6 +65,7 @@ class ReportType(DjangoObjectType):
     def get_queryset(cls, queryset, info):
         return (
             queryset.exclude(is_deleted=True)
+            .exclude(news_site__is_deleted=True)
             .order_by("-published_at")
             .select_related("news_site")
             .prefetch_related(
