@@ -8,7 +8,7 @@ from api.models.author import Author
 
 class Report(SoftDeleteModel):
     title = models.CharField(max_length=500, db_index=True)
-    url = models.URLField(max_length=500, db_index=True)
+    url = models.URLField(max_length=500, unique=True)
     image_url = models.URLField(max_length=500)
     news_site = models.ForeignKey("NewsSite", on_delete=models.CASCADE)
     summary = models.TextField(blank=True)
