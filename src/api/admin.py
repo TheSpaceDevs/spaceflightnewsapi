@@ -301,6 +301,8 @@ admin.site.register(Author)
 admin.site.register(Socials)
 
 # Other customizations
+# The bulk delete calls `QuerySet.delete()`, which skips the soft delete of news items and removes them for good.
+admin.site.disable_action("delete_selected")
 admin.site.site_title = "SNAPI Admin"
 admin.site.site_header = "SNAPI Admin"
 admin.site.index_title = "Home"

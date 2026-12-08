@@ -104,3 +104,12 @@ class TestNewsItemAdminChangelist:
 
         assert "<script>alert(1)</script>" not in content
         assert "&lt;script&gt;alert(1)&lt;/script&gt; 0" in content
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("model", ["article", "blog", "report"])
+def test_bulk_delete_is_not_offered(admin_client: Client, model: str) -> None:
+    """News items are soft deleted; the bulk delete action would remove them from the database."""
+    response = admin_client.get(f"/admin/api/{model}/")
+
+    assert "delete_selected" not in response.context["cl"].model_admin.get_actions(response.wsgi_request)
