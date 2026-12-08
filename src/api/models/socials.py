@@ -1,7 +1,9 @@
 from django.db import models
 
+from api.models.abc.soft_delete import SoftDeleteModel
 
-class Socials(models.Model):
+
+class Socials(SoftDeleteModel):
     name = models.CharField()
     x = models.URLField(blank=True)
     youtube = models.URLField(blank=True)

@@ -2,8 +2,10 @@ from typing import Literal
 
 from django.db import models
 
+from api.models.abc.soft_delete import SoftDeleteModel
 
-class Event(models.Model):
+
+class Event(SoftDeleteModel):
     event_id = models.IntegerField(unique=True)
     name = models.CharField(max_length=250)
     provider = models.ForeignKey("Provider", on_delete=models.CASCADE)

@@ -39,6 +39,17 @@ class RelatedFieldAjaxListFilter(JetRelatedFieldAjaxListFilter):
         return [(item.pk, smart_str(item)) for item in queryset]
 
 
+class SoftDeleteAdmin(admin.ModelAdmin):
+    """Deleting, one or in bulk, only marks rows as deleted: `QuerySet.delete()` would skip the model's `delete()`."""
+
+    list_display = ("__str__", "is_deleted")
+    list_filter = ("is_deleted",)
+
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
+        for obj in queryset:
+            obj.delete()
+
+
 class ArticleForm(forms.ModelForm):
     title = forms.CharField(widget=forms.TextInput(attrs={"size": 70}), required=True)
 
@@ -283,14 +294,8 @@ class ReportAdmin(admin.ModelAdmin):
 
 
 @admin.register(NewsSite)
-class NewsSiteAdmin(admin.ModelAdmin):
+class NewsSiteAdmin(SoftDeleteAdmin):
     list_display = ("name", "id", "is_deleted")
-    list_filter = ("is_deleted",)
-
-    def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
-        """Soft delete each site with its news items, as `QuerySet.delete()` would remove them for good."""
-        for news_site in queryset:
-            news_site.delete()
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = None) -> HttpResponse:
         """Customize the title of the news site admin view."""
@@ -298,22 +303,22 @@ class NewsSiteAdmin(admin.ModelAdmin):
         return super().changelist_view(request, extra_context)
 
 
-# Models that can be registered as is
 @admin.register(Event)
-class EventAdmin(admin.ModelAdmin):
-    list_display = ("name",)
+class EventAdmin(SoftDeleteAdmin):
+    list_display = ("name", "is_deleted")
     search_fields = ["name", "event_id"]
 
 
 @admin.register(Launch)
-class LaunchAdmin(admin.ModelAdmin):
-    list_display = ("name",)
+class LaunchAdmin(SoftDeleteAdmin):
+    list_display = ("name", "is_deleted")
     search_fields = ["name", "launch_id"]
 
 
-admin.site.register(Provider)
-admin.site.register(Author)
-admin.site.register(Socials)
+# Models that only need the soft delete
+admin.site.register(Provider, SoftDeleteAdmin)
+admin.site.register(Author, SoftDeleteAdmin)
+admin.site.register(Socials, SoftDeleteAdmin)
 
 # Other customizations
 admin.site.site_title = "SNAPI Admin"
