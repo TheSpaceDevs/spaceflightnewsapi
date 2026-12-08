@@ -107,6 +107,8 @@ def process_report(report: ReportSchema) -> None:
 def fetch_news() -> None:
     logger.info("Fetching news")
     starttime = time.time()
+    # Items of a deleted site would otherwise show up again in the API.
+    deleted_sites = set(NewsSite.objects.filter(is_deleted=True).values_list("id", flat=True))
 
     for source in sources:
         # GlitchTip groups logged errors by their message template, so the details go in as arguments. The source's
@@ -120,9 +122,17 @@ def fetch_news() -> None:
             continue
 
         items: list[tuple[str, Callable[[], None]]] = [
-            *((str(article.url), partial(process_article, article)) for article in data.articles or []),
-            *((str(blog.url), partial(process_blog, blog)) for blog in data.blogs or []),
-            *((str(report.url), partial(process_report, report)) for report in data.reports or []),
+            *(
+                (str(a.url), partial(process_article, a))
+                for a in data.articles or []
+                if a.news_site_id not in deleted_sites
+            ),
+            *((str(b.url), partial(process_blog, b)) for b in data.blogs or [] if b.news_site_id not in deleted_sites),
+            *(
+                (str(r.url), partial(process_report, r))
+                for r in data.reports or []
+                if r.news_site_id not in deleted_sites
+            ),
         ]
         for url, process in items:
             # One failing item shouldn't stop the rest of the source. The savepoint undoes a half-saved item (e.g.

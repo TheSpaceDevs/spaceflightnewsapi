@@ -284,7 +284,13 @@ class ReportAdmin(admin.ModelAdmin):
 
 @admin.register(NewsSite)
 class NewsSiteAdmin(admin.ModelAdmin):
-    list_display = ("name", "id")
+    list_display = ("name", "id", "is_deleted")
+    list_filter = ("is_deleted",)
+
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
+        """Soft delete each site with its news items, as `QuerySet.delete()` would remove them for good."""
+        for news_site in queryset:
+            news_site.delete()
 
     def changelist_view(self, request: HttpRequest, extra_context: dict[str, str] | None = None) -> HttpResponse:
         """Customize the title of the news site admin view."""
