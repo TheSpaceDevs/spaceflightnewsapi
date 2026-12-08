@@ -16,7 +16,7 @@ class ReportViewSet(viewsets.ReadOnlyModelViewSet):  # type: ignore
         .prefetch_related(
             Prefetch("authors", queryset=Author.objects.filter(is_deleted=False).select_related("socials")),
         )
-        .order_by("-published_at")
+        .order_by("-published_at", "-id")
     )
     serializer_class = ReportSerializer
     authentication_classes = []

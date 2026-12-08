@@ -199,7 +199,7 @@ class TestArticlesEndpoint:
 
         data = response.json()
 
-        assert data["results"][0]["title"] == "Article with specific title"
+        assert "Article with specific title" in {r["title"] for r in data["results"]}
         assert len(data["results"]) == 2
 
     def test_get_articles_title_contains_all(self, client: Client, articles: list[Article]) -> None:
@@ -226,7 +226,7 @@ class TestArticlesEndpoint:
 
         data = response.json()
 
-        assert data["results"][0]["title"] == "Article with specific title"
+        assert "Article with specific title" in {r["title"] for r in data["results"]}
         assert len(data["results"]) == 2
 
     def test_get_articles_summary_contains_all(self, client: Client, articles: list[Article]) -> None:

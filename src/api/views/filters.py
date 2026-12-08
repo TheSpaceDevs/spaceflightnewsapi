@@ -118,6 +118,10 @@ class OrderingFilterWithLabel(OrderingFilter):
             **kwargs,
         )
 
+    def filter(self, qs: Any, value: Any) -> Any:
+        qs = super().filter(qs, value)
+        return qs.order_by(*qs.query.order_by, "-id") if value else qs
+
 
 class BaseFilter(FilterSet):
     title_contains = CharFilter(
