@@ -47,8 +47,6 @@ if env.str("SENTRY_DSN", None):
         dsn=env.str("SENTRY_DSN"),
         integrations=[DjangoIntegration()],
         traces_sample_rate=0.01,
-        send_default_pii=True,
-        enable_tracing=True,
         release=VERSION,
         environment=env.str("SENTRY_ENVIRONMENT"),
     )

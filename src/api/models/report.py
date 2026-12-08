@@ -1,13 +1,12 @@
-from typing import Any
-
 from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.db import models
 from django.db.models.functions import Upper
 
+from api.models.abc.soft_delete import SoftDeleteModel
 from api.models.author import Author
 
 
-class Report(models.Model):
+class Report(SoftDeleteModel):
     title = models.CharField(max_length=500, db_index=True)
     url = models.URLField(max_length=500, db_index=True)
     image_url = models.URLField(max_length=500)
@@ -15,7 +14,6 @@ class Report(models.Model):
     summary = models.TextField(blank=True)
     published_at = models.DateTimeField()
     updated_at = models.DateTimeField(auto_now=True)
-    is_deleted = models.BooleanField(default=False)
     authors = models.ManyToManyField(Author, blank=True)
 
     class Meta:
@@ -31,8 +29,3 @@ class Report(models.Model):
 
     def __str__(self) -> str:
         return self.title
-
-    def delete(self, using: Any = ..., keep_parents: bool = ...) -> None:  # type: ignore
-        """Mark the item as delete instead of actually deleting it."""
-        self.is_deleted = True
-        return self.save()
