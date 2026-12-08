@@ -1,6 +1,52 @@
 # CHANGELOG
 
 
+## v4.38.0 (2026-12-08)
+
+### Bug Fixes
+
+- Apply the REST API's offset limit and throttle to GraphQL
+  ([#3886](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3886),
+  [`5388b53`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/5388b53e4c0fb8add291037502d3c79d33d23330))
+
+- Don't cache authors in the news importer, a rolled back author broke later items
+  ([#3885](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3885),
+  [`a0d4e7a`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/a0d4e7a6f47aef104df147d2091c490b39b08871))
+
+- No s3 ([#3873](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3873),
+  [`e641f15`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/e641f153ed65709883dd0a4284cc441ade3e5be1))
+
+- Soft delete everything in the admin and hide deleted rows from the API
+  ([#3884](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3884),
+  [`bdd6bea`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/bdd6bea2f89efc04c8e70a12d2a4135384fd858c))
+
+### Chores
+
+- **deps**: Bump dnspython from 2.9.0 to 2.9.2
+  ([#3877](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3877),
+  [`094e61b`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/094e61b903c205137d32b3742451ea39750131c6))
+
+- **deps**: Bump soupsieve from 3.0.4 to 4.0
+  ([#3876](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3876),
+  [`c8fecdb`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/c8fecdbdcac5073ac2e2a871d4816c99e0051f6b))
+
+- **deps**: Bump the package-updates group across 1 directory with 12 updates
+  ([#3883](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3883),
+  [`14d2e41`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/14d2e41d0f3bf8166f6b357dfd98c9a6e47d89a5))
+
+- **deps**: Bump the package-updates group across 1 directory with 3 updates
+  ([#3882](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3882),
+  [`4731ae8`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/4731ae86c13dd27a4149ad99740c067064219dba))
+
+- **deps**: Bump the package-updates group across 1 directory with 3 updates
+  ([#3880](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3880),
+  [`f83d1c7`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/f83d1c7149e9c4ff0199872c71ef0fccf3cbf729))
+
+- **deps**: Bump the package-updates group with 2 updates
+  ([#3872](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3872),
+  [`d6c6386`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/d6c63860f71cb413c4d03ec792dbc5f9e625e1ae))
+
+
 ## v4.37.1 (2026-10-28)
 
 ### Bug Fixes
