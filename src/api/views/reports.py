@@ -11,9 +11,10 @@ from api.views.filters import BaseFilter, SearchFilter
 class ReportViewSet(viewsets.ReadOnlyModelViewSet):  # type: ignore
     queryset = (
         Report.objects.exclude(is_deleted=True)
+        .exclude(news_site__is_deleted=True)
         .select_related("news_site")
         .prefetch_related(
-            Prefetch("authors", queryset=Author.objects.select_related("socials")),
+            Prefetch("authors", queryset=Author.objects.filter(is_deleted=False).select_related("socials")),
         )
         .order_by("-published_at")
     )
