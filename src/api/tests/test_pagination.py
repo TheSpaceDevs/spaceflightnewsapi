@@ -79,3 +79,19 @@ class TestMaxOffset:
     def test_count_is_unchanged(self, client: Client, articles: list[Article]) -> None:
         # The count still reflects all results, also those beyond the maximum offset.
         assert client.get("/v4/articles/?limit=5&offset=20").json()["count"] > 25
+
+
+@pytest.mark.django_db
+class TestStableOrder:
+    @pytest.mark.parametrize("ordering", ["", "&ordering=-published_at", "&ordering=updated_at"])
+    def test_pages_do_not_repeat_items_with_equal_timestamps(
+        self, client: Client, articles: list[Article], ordering: str
+    ) -> None:
+        Article.objects.update(published_at="2024-01-01T00:00:00Z", updated_at="2024-01-01T00:00:00Z")
+        total = client.get(f"/v4/articles/?limit=1{ordering}").json()["count"]
+
+        ids = [
+            client.get(f"/v4/articles/?limit=1&offset={i}{ordering}").json()["results"][0]["id"] for i in range(total)
+        ]
+
+        assert len(set(ids)) == total

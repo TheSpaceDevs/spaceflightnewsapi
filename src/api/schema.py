@@ -45,7 +45,7 @@ class ArticleType(DjangoObjectType):
         return (
             queryset.exclude(is_deleted=True)
             .exclude(news_site__is_deleted=True)
-            .order_by("-published_at")
+            .order_by("-published_at", "-id")
             .select_related("news_site")
             .prefetch_related(
                 Prefetch("launches", queryset=Launch.objects.filter(is_deleted=False)),
@@ -67,7 +67,7 @@ class BlogType(DjangoObjectType):
         return (
             queryset.exclude(is_deleted=True)
             .exclude(news_site__is_deleted=True)
-            .order_by("-published_at")
+            .order_by("-published_at", "-id")
             .select_related("news_site")
             .prefetch_related(
                 Prefetch("launches", queryset=Launch.objects.filter(is_deleted=False)),
@@ -89,7 +89,7 @@ class ReportType(DjangoObjectType):
         return (
             queryset.exclude(is_deleted=True)
             .exclude(news_site__is_deleted=True)
-            .order_by("-published_at")
+            .order_by("-published_at", "-id")
             .select_related("news_site")
             .prefetch_related(
                 Prefetch("authors", queryset=Author.objects.filter(is_deleted=False).select_related("socials")),

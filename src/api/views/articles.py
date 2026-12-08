@@ -20,7 +20,7 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):  # type: ignore
             Prefetch("authors", queryset=Author.objects.filter(is_deleted=False).select_related("socials")),
         )
         .select_related("news_site")
-        .order_by("-published_at")
+        .order_by("-published_at", "-id")
     )
     serializer_class = ArticleSerializer
     authentication_classes = []

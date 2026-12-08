@@ -77,7 +77,9 @@ class TestReportsEndpoint:
 
         data = response.json()
 
-        assert data["results"][0]["title"] == sorted_data[0].title
+        assert data["results"][0]["title"] in {
+            r.title for r in sorted_data if r.published_at == sorted_data[0].published_at
+        }
 
     def test_get_reports_published_at_greater_then(self, client: Client, reports: list[Report]) -> None:
         reports_in_the_future = list(
@@ -144,7 +146,7 @@ class TestReportsEndpoint:
 
         data = response.json()
 
-        assert data["results"][0]["title"] == "Report with specific title"
+        assert "Report with specific title" in {r["title"] for r in data["results"]}
         assert len(data["results"]) == 2
 
     def test_get_reports_title_contains_all(self, client: Client, reports: list[Report]) -> None:
@@ -171,7 +173,7 @@ class TestReportsEndpoint:
 
         data = response.json()
 
-        assert data["results"][0]["title"] == "Report with specific title"
+        assert "Report with specific title" in {r["title"] for r in data["results"]}
         assert len(data["results"]) == 2
 
     def test_get_reports_summary_contains_all(self, client: Client, reports: list[Report]) -> None:
