@@ -106,7 +106,7 @@ class ArticleAdmin(admin.ModelAdmin):
         "featured",
         "is_deleted",
     ]
-    
+
     @admin.action(description="Mark selected articles as audited")
     def mark_as_audited(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(audited=True)
