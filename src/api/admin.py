@@ -63,7 +63,12 @@ class ArticleAdmin(admin.ModelAdmin):
 
     list_per_page = 30
     form = ArticleForm
-    actions = ["mark_as_audited", "unmark_as_audited"]
+    actions = [
+        "mark_as_audited",
+        "unmark_as_audited",
+        "mark_as_deleted",
+        "unmark_as_deleted",
+    ]
     list_display = (
         "title",
         "thumbnail",
@@ -116,11 +121,11 @@ class ArticleAdmin(admin.ModelAdmin):
         queryset.update(audited=False)
     
     @admin.action(description="Mark selected articles as deleted")
-    def mark_as_audited(self, request: HttpRequest, queryset: QuerySet) -> None:
+    def mark_as_deleted(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(is_deleted=True)
 
     @admin.action(description="Unmark selected articles as deleted")
-    def unmark_as_audited(self, request: HttpRequest, queryset: QuerySet) -> None:
+    def unmark_as_deleted(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(is_deleted=False)
 
     def get_queryset(self, request: HttpRequest) -> QuerySet:
