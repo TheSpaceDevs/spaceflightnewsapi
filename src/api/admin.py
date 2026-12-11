@@ -119,7 +119,7 @@ class ArticleAdmin(admin.ModelAdmin):
     @admin.action(description="Unmark selected articles as audited")
     def unmark_as_audited(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(audited=False)
-    
+
     @admin.action(description="Mark selected articles as deleted")
     def mark_as_deleted(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(is_deleted=True)
