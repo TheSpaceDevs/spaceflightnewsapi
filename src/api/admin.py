@@ -106,7 +106,7 @@ class ArticleAdmin(admin.ModelAdmin):
         "featured",
         "is_deleted",
     ]
-
+    
     @admin.action(description="Mark selected articles as audited")
     def mark_as_audited(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(audited=True)
@@ -114,6 +114,14 @@ class ArticleAdmin(admin.ModelAdmin):
     @admin.action(description="Unmark selected articles as audited")
     def unmark_as_audited(self, request: HttpRequest, queryset: QuerySet) -> None:
         queryset.update(audited=False)
+    
+    @admin.action(description="Mark selected articles as deleted")
+    def mark_as_audited(self, request: HttpRequest, queryset: QuerySet) -> None:
+        queryset.update(is_deleted=True)
+
+    @admin.action(description="Unmark selected articles as deleted")
+    def unmark_as_audited(self, request: HttpRequest, queryset: QuerySet) -> None:
+        queryset.update(is_deleted=False)
 
     def get_queryset(self, request: HttpRequest) -> QuerySet:
         """Return the queryset with related fields prefetched."""
