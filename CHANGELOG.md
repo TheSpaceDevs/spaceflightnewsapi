@@ -1,6 +1,24 @@
 # CHANGELOG
 
 
+## v4.39.1 (2026-12-13)
+
+### Bug Fixes
+
+- Improve pagination handling in LL2 import process
+  ([`e067d97`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/e067d9720e75b3e0c4b72e36965840dad66fc6e0))
+
+### Refactoring
+
+- Consolidate item processing
+  ([#3896](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3896),
+  [`c4a696f`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/c4a696f3127e0a91de3c61839182de256b8fd51c))
+
+- Streamline filter classes and consolidate keyword handling
+  ([#3897](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3897),
+  [`ef80d51`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/ef80d51bf6b3f993fcfddc620832e513dc377397))
+
+
 ## v4.39.0 (2026-12-13)
 
 ### Bug Fixes
