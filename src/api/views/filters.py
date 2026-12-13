@@ -20,87 +20,32 @@ from rest_framework.views import APIView
 
 
 class UUIDInFilter(BaseInFilter, UUIDFilter):
-    def __init__(self, *args: Any, **kwargs: Any):
-        super().__init__(*args, **kwargs)
+    pass
 
 
 class NumberInFilter(BaseInFilter, NumberFilter):
-    def __init__(self, *args: Any, **kwargs: Any):
-        super().__init__(*args, **kwargs)
+    pass
 
 
-class CharInFilter(CharFilter):
-    def __init__(self, **kwargs: Any):
-        self.field_name = kwargs.pop("field_name")
+class KeywordsFilter(CharFilter):
+    def __init__(
+        self, field_name: str, lookup: str, description: str, match_all: bool = False, exclude: bool = False
+    ) -> None:
+        self.lookup = lookup
+        self.match_all = match_all
+        self.exclude = exclude
         super().__init__(
-            field_name=self.field_name,
+            field_name=field_name,
             method=self.filter_keywords,
-            label=f"Search for documents with a {self.field_name} "
-            f"present in a list of comma-separated values. Case "
-            f"insensitive.",
+            label=f"Search for documents with a {field_name} {description}",
         )
 
     def filter_keywords(self, queryset: QuerySet[Any], name: str, value: str) -> Any:
-        words = value.split(",")
-        q = Q()
-        for word in words:
-            q |= Q(**{f"{name}__iexact": word.strip()})
-        return queryset.filter(q)
-
-
-class CharNotInFilter(CharFilter):
-    def __init__(self, **kwargs: Any):
-        self.field_name = kwargs.pop("field_name")
-        super().__init__(
-            field_name=self.field_name,
-            method=self.filter_keywords,
-            label=f"Search for documents with a {self.field_name} "
-            f"not present in a list of comma-separated values. "
-            f"Case insensitive.",
+        q = reduce(
+            operator.and_ if self.match_all else operator.or_,
+            (Q(**{f"{name}__{self.lookup}": word.strip()}) for word in value.split(",")),
         )
-
-    def filter_keywords(self, queryset: QuerySet[Any], name: str, value: str) -> Any:
-        words = value.split(",")
-        q = Q()
-        for word in words:
-            q |= Q(**{f"{name}__iexact": word.strip()})
-        return queryset.exclude(q)
-
-
-class ContainsOneFilter(CharFilter):
-    def __init__(self, **kwargs: Any):
-        self.field_name = kwargs.pop("field_name")
-        super().__init__(
-            field_name=self.field_name,
-            method=self.filter_keywords,
-            label=f"Search for documents with a {self.field_name} "
-            f"containing at least one keyword from "
-            f"comma-separated values.",
-        )
-
-    def filter_keywords(self, queryset: QuerySet[Any], name: str, value: str) -> Any:
-        words = value.split(",")
-        q = Q()
-        for word in words:
-            q |= Q(**{f"{name}__icontains": word.strip()})
-        return queryset.filter(q)
-
-
-class ContainsAllFilter(CharFilter):
-    def __init__(self, **kwargs: Any):
-        self.field_name = kwargs.pop("field_name")
-        super().__init__(
-            field_name=self.field_name,
-            method=self.filter_keywords,
-            label=f"Search for documents with a {self.field_name} containing all keywords from comma-separated values.",
-        )
-
-    def filter_keywords(self, queryset: QuerySet[Any], name: str, value: str) -> Any:
-        words = value.split(",")
-        q = Q()
-        for word in words:
-            q &= Q(**{f"{name}__icontains": word.strip()})
-        return queryset.filter(q)
+        return queryset.exclude(q) if self.exclude else queryset.filter(q)
 
 
 class OrderingFilterWithLabel(OrderingFilter):
@@ -129,12 +74,24 @@ class BaseFilter(FilterSet):
         lookup_expr="icontains",
         label="Search for all documents with a specific phrase in the title.",
     )
-    title_contains_one = ContainsOneFilter(field_name="title")
-    title_contains_all = ContainsAllFilter(field_name="title")
-    summary_contains_one = ContainsOneFilter(field_name="summary")
-    summary_contains_all = ContainsAllFilter(field_name="summary")
-    news_site = CharInFilter(field_name="news_site__name")
-    news_site_exclude = CharNotInFilter(field_name="news_site__name")
+    title_contains_one = KeywordsFilter(
+        "title", "icontains", "containing at least one keyword from comma-separated values."
+    )
+    title_contains_all = KeywordsFilter(
+        "title", "icontains", "containing all keywords from comma-separated values.", match_all=True
+    )
+    summary_contains_one = KeywordsFilter(
+        "summary", "icontains", "containing at least one keyword from comma-separated values."
+    )
+    summary_contains_all = KeywordsFilter(
+        "summary", "icontains", "containing all keywords from comma-separated values.", match_all=True
+    )
+    news_site = KeywordsFilter(
+        "news_site__name", "iexact", "present in a list of comma-separated values. Case insensitive."
+    )
+    news_site_exclude = KeywordsFilter(
+        "news_site__name", "iexact", "not present in a list of comma-separated values. Case insensitive.", exclude=True
+    )
     summary_contains = CharFilter(
         field_name="summary",
         lookup_expr="icontains",
