@@ -1,6 +1,37 @@
 # CHANGELOG
 
 
+## v4.39.0 (2026-12-13)
+
+### Bug Fixes
+
+- Add id tie-breaker to list ordering so pages don't repeat or skip items
+  ([#3888](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3888),
+  [`1d71ee3`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/1d71ee3c2f1501ca6b9abe79cdebd74f66f4bea8))
+
+- Hide the internal audited flag from GraphQL
+  ([#3894](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3894),
+  [`d3efc74`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/d3efc74a08cdca62e1cac2179c5c7f4d5bfdf1a1))
+
+- Make report URLs unique so overlapping imports can't store a report twice
+  ([#3889](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3889),
+  [`d7cb2c0`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/d7cb2c0b0e281a5f2c8107c6cb1632d42a1c4cb0))
+
+### Chores
+
+- Drop direct feedparser, pyyaml and uritemplate dependencies
+  ([#3895](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3895),
+  [`9d39d28`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/9d39d2869b66eb09c075f633de3476076d42d34a))
+
+- Remove unused LL2 response types, ClientOptions and NewsSiteSerializer
+  ([#3893](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3893),
+  [`ce2bc80`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/ce2bc80492e35c588077b27fe9d1dd46418e0507))
+
+- **deps**: Bump django from 5.2.19 to 5.2.20
+  ([#3892](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3892),
+  [`bde544c`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/bde544c28d215c9bfa5950f887ff3a9630a407dc))
+
+
 ## v4.38.0 (2026-12-08)
 
 ### Bug Fixes
