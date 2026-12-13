@@ -62,19 +62,17 @@ def _import[M: (Launch, Event)](
     provider = _get_provider()
     since = None if full else model.objects.filter(provider=provider).aggregate(Max("last_updated"))["last_updated__max"]
 
-    query = {**params, "ordering": "last_updated", "limit": str(PAGE_SIZE)}
-    if since:
-        query["last_updated__gte"] = since.isoformat()
-
     LOGGER.info(f"Fetching {endpoint} updated since {since.isoformat() if since else 'the beginning'}")
-    next_url: str | None = f"/{endpoint}/"
-    first_page = True
+    offset = 0
     imported = 0
 
-    while next_url:
-        # The `next` link already contains the query parameters.
-        response = client.get(next_url, params=query if first_page else None)
-        first_page = False
+    while True:
+        query = {**params, "ordering": "last_updated", "limit": str(PAGE_SIZE)}
+        if since:
+            query["last_updated__gte"] = since.isoformat()
+        if offset:
+            query["offset"] = str(offset)
+        response = client.get(f"/{endpoint}/", params=query)
         response.raise_for_status()
         data = response.json()
 
@@ -97,7 +95,11 @@ def _import[M: (Launch, Event)](
         )
 
         imported += len(items)
-        next_url = data["next"]
+        if not data["next"] or not items:
+            break
+        last_updated = serializer.validated_data[-1]["last_updated"]
+        offset = offset + len(data["results"]) if last_updated == since else 0
+        since = last_updated
 
     LOGGER.info(f"Finished fetching {endpoint}, imported {imported}.")
 
