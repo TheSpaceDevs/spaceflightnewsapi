@@ -57,6 +57,12 @@ class TestGraphQLLimits:
 
         assert not {"articleSet", "blogSet", "reportSet"} & set(fields)
 
+    @pytest.mark.parametrize("type_name", ["ArticleType", "BlogType", "ReportType"])
+    def test_internal_fields_are_hidden(self, type_name: str) -> None:
+        fields = schema.graphql_schema.type_map[type_name].fields  # type: ignore[union-attr]
+
+        assert not {"audited", "isDeleted"} & set(fields)
+
     @pytest.mark.parametrize(
         "arguments",
         ["first: 10, offset: 20", "first: 10, offset: 10000", f'last: 10, before: "{offset_to_cursor(50)}"'],

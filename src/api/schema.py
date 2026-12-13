@@ -36,7 +36,7 @@ class LimitedConnectionField(DjangoFilterConnectionField):
 class ArticleType(DjangoObjectType):
     class Meta:
         model = Article
-        exclude = ["is_deleted"]
+        exclude = ["is_deleted", "audited"]
         filterset_class = DocsFilter
         interfaces = (relay.Node,)
 
@@ -58,7 +58,7 @@ class ArticleType(DjangoObjectType):
 class BlogType(DjangoObjectType):
     class Meta:
         model = Blog
-        exclude = ["is_deleted"]
+        exclude = ["is_deleted", "audited"]
         filterset_class = DocsFilter
         interfaces = (relay.Node,)
 
