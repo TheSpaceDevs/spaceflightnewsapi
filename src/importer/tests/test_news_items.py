@@ -5,10 +5,10 @@ from datetime import UTC, datetime
 from typing import Any
 
 import pytest
-from harvester.schemas import ArticleSchema
+from harvester.schemas import ArticleSchema, BlogSchema, ReportSchema
 from harvester.schemas.results import HarvestResultSchema
 
-from api.models import Article, NewsSite
+from api.models import Article, Blog, NewsSite, Report
 from importer.management.commands import _news_items
 from importer.management.commands._news_items import fetch_news
 
@@ -18,11 +18,12 @@ LONG_URL = "https://spacedaily.com/" + "b" * 200 + "/"
 
 
 class FakeSource:
-    def __init__(self, articles: list[ArticleSchema]) -> None:
+    def __init__(self, articles: list[ArticleSchema], **others: Any) -> None:
         self.articles = articles
+        self.others = others
 
     def harvest(self) -> HarvestResultSchema:
-        return HarvestResultSchema(articles=self.articles)
+        return HarvestResultSchema(articles=self.articles, **self.others)
 
 
 @pytest.fixture
@@ -33,8 +34,10 @@ def news_site() -> Iterator[NewsSite]:
     _news_items._get_news_site.cache_clear()
 
 
-def _article(news_site: NewsSite, title: str, url: str) -> ArticleSchema:
-    return ArticleSchema(
+def _article[S: (ArticleSchema, BlogSchema, ReportSchema)](
+    news_site: NewsSite, title: str, url: str, schema: type[S] = ArticleSchema
+) -> S:
+    return schema(
         title=title,
         summary="A summary.",
         url=url,  # type: ignore[arg-type]
@@ -55,6 +58,21 @@ class TestFetchNews:
         article = Article.objects.get()
         assert article.title == LONG_TITLE
         assert article.url == LONG_URL
+
+    def test_each_kind_is_stored_in_its_own_table(self, news_site: NewsSite, monkeypatch: pytest.MonkeyPatch) -> None:
+        source = FakeSource(
+            [_article(news_site, "Article", "https://spacedaily.com/article/")],
+            blogs=[_article(news_site, "Blog", "https://spacedaily.com/blog/", BlogSchema)],
+            reports=[_article(news_site, "Report", "https://spacedaily.com/report/", ReportSchema)],
+        )
+        monkeypatch.setattr(_news_items, "sources", [source])
+
+        fetch_news()
+
+        assert list(Article.objects.values_list("title", flat=True)) == ["Article"]
+        assert list(Blog.objects.values_list("title", flat=True)) == ["Blog"]
+        assert list(Report.objects.values_list("title", flat=True)) == ["Report"]
+        assert Report.objects.get().authors.get().name == "Space Daily Editorial Team"
 
     def test_a_failing_item_does_not_stop_the_others(
         self, news_site: NewsSite, monkeypatch: pytest.MonkeyPatch, caplog: Any
