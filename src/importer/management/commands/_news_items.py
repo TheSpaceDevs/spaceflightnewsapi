@@ -1,6 +1,5 @@
 import logging
 import time
-from collections.abc import Callable
 from functools import lru_cache, partial
 
 from django.db import transaction
@@ -30,79 +29,24 @@ def _get_news_site(id: int) -> NewsSite:
     return news_site
 
 
-def process_article(article: ArticleSchema) -> None:
-    # Get the news site
-    news_site = _get_news_site(id=article.news_site_id)
-    author = _get_author(author_name=article.author)
+def process_item(model: type[Article | Blog | Report], item: ArticleSchema | BlogSchema | ReportSchema) -> None:
+    news_site = _get_news_site(id=item.news_site_id)
+    author = _get_author(author_name=item.author)
 
-    # Check if the article already exists
-    if Article.objects.filter(url=article.url).exists():
-        logger.debug(f"Article {article.title} already exists")
+    if model.objects.filter(url=item.url).exists():
+        logger.debug(f"{model.__name__} {item.title} already exists")
         return
 
-    logger.info(f"Adding article: {article.title}")
-
-    # Create the article
-    new_article = Article.objects.create(
-        title=article.title,
-        url=str(article.url),
+    logger.info(f"Adding {model.__name__.lower()}: {item.title}")
+    new_item = model.objects.create(
+        title=item.title,
+        url=str(item.url),
         news_site=news_site,
-        published_at=article.published_at,
-        summary=article.summary,
-        image_url=str(article.image_url),
+        published_at=item.published_at,
+        summary=item.summary,
+        image_url=str(item.image_url),
     )
-
-    new_article.authors.add(author)
-
-
-def process_blog(blog: BlogSchema) -> None:
-    # Get the news site
-    news_site = _get_news_site(id=blog.news_site_id)
-    author = _get_author(author_name=blog.author)
-
-    # Check if the blog already exists
-    if Blog.objects.filter(url=blog.url).exists():
-        logger.debug(f"Blog {blog.title} already exists")
-        return
-
-    logger.info(f"Adding blog: {blog.title}")
-
-    # Create the blog
-    new_blog = Blog.objects.create(
-        title=blog.title,
-        url=str(blog.url),
-        news_site=news_site,
-        published_at=blog.published_at,
-        summary=blog.summary,
-        image_url=str(blog.image_url),
-    )
-
-    new_blog.authors.add(author)
-
-
-def process_report(report: ReportSchema) -> None:
-    # Get the news site
-    news_site = _get_news_site(id=report.news_site_id)
-    author = _get_author(author_name=report.author)
-
-    # Check if the report already exists
-    if Report.objects.filter(url=report.url).exists():
-        logger.debug(f"Report {report.title} already exists")
-        return
-
-    logger.info(f"Adding report: {report.title}")
-
-    # Create the report
-    new_report = Report.objects.create(
-        title=report.title,
-        url=str(report.url),
-        news_site=news_site,
-        published_at=report.published_at,
-        summary=report.summary,
-        image_url=str(report.image_url),
-    )
-
-    new_report.authors.add(author)
+    new_item.authors.add(author)
 
 
 def fetch_news() -> None:
@@ -122,18 +66,11 @@ def fetch_news() -> None:
             logger.exception("Error harvesting %s", source_name)
             continue
 
-        items: list[tuple[str, Callable[[], None]]] = [
-            *(
-                (str(a.url), partial(process_article, a))
-                for a in data.articles or []
-                if a.news_site_id not in deleted_sites
-            ),
-            *((str(b.url), partial(process_blog, b)) for b in data.blogs or [] if b.news_site_id not in deleted_sites),
-            *(
-                (str(r.url), partial(process_report, r))
-                for r in data.reports or []
-                if r.news_site_id not in deleted_sites
-            ),
+        items = [
+            (str(item.url), partial(process_item, model, item))
+            for model, group in ((Article, data.articles), (Blog, data.blogs), (Report, data.reports))
+            for item in group or []
+            if item.news_site_id not in deleted_sites
         ]
         for url, process in items:
             # One failing item shouldn't stop the rest of the source. The savepoint undoes a half-saved item (e.g.
