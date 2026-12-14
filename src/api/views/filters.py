@@ -178,17 +178,21 @@ class DocsFilter(BaseFilter):
     )
 
     @staticmethod
+    def _related(queryset: QuerySet[Any], relation: str) -> QuerySet[Any]:
+        field = queryset.model._meta.get_field(relation)
+        return field.related_model._default_manager.filter(  # type: ignore[union-attr]
+            is_deleted=False, **{field.related_query_name(): OuterRef("pk")}
+        )
+
+    @staticmethod
     def filter_related(queryset: QuerySet[Any], name: str, value: list[Any]) -> QuerySet[Any]:
-        relation = name.split(LOOKUP_SEP)[0]
-        # One `filter()` call, so both conditions apply to the same related row.
-        return queryset.filter(**{f"{name}__in": value, f"{relation}__is_deleted": False})
+        relation, _, field = name.partition(LOOKUP_SEP)
+        return queryset.filter(Exists(DocsFilter._related(queryset, relation).filter(**{f"{field}__in": value})))
 
     @staticmethod
     def filter_has_related(queryset: QuerySet[Any], name: str, value: bool) -> QuerySet[Any]:
-        related = queryset.model._meta.get_field(name).related_model._default_manager.filter(  # type: ignore[union-attr]
-            is_deleted=False, **{queryset.model._meta.get_field(name).related_query_name(): OuterRef("pk")}
-        )
-        return queryset.filter(Exists(related)) if value else queryset.exclude(Exists(related))
+        related = Exists(DocsFilter._related(queryset, name))
+        return queryset.filter(related) if value else queryset.exclude(related)
 
 
 class SearchFilter(filters.SearchFilter):
