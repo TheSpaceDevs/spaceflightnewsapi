@@ -66,6 +66,17 @@ class TestArticlesEndpoint:
         assert data["results"][0]["launches"][0]["provider"] == launches[0].provider.name
         assert len(data["results"]) == 1
 
+    def test_article_matching_several_launches_is_returned_once(
+        self, client: Client, articles: list[Article], launches: list[Launch]
+    ) -> None:
+        articles[100].launches.add(launches[1])
+
+        response = client.get(f"/v4/articles/?launch={launches[0].launch_id},{launches[1].launch_id}")
+
+        data = response.json()
+        ids = [result["id"] for result in data["results"]]
+        assert len(ids) == len(set(ids)) == data["count"] == 2
+
     def test_get_articles_with_event(self, client: Client, articles: list[Article], events: list[Event]) -> None:
         article_with_event = [article for article in articles if article.title == "Article with Event 1"][0]
         response = client.get(f"/v4/articles/?event={events[0].event_id}")
