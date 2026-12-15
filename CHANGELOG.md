@@ -1,6 +1,15 @@
 # CHANGELOG
 
 
+## v4.40.1 (2026-12-15)
+
+### Bug Fixes
+
+- Add auditing to bulk delete and single delete operations
+  ([#3904](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3904),
+  [`28daae1`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/28daae10fcdfd139a38df885d994af662ba2bddc))
+
+
 ## v4.40.0 (2026-12-15)
 
 ### Bug Fixes
