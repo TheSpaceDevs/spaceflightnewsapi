@@ -273,7 +273,11 @@ class ArticleAdmin(admin.ModelAdmin):
 
     def delete_queryset(self, request: HttpRequest, queryset: QuerySet) -> None:
         """Soft delete in bulk too: `QuerySet.delete()` skips the model's `delete()` and removes the rows for good."""
-        queryset.update(is_deleted=True, updated_at=Now())
+        queryset.update(is_deleted=True, audited=True, updated_at=Now())
+
+    def delete_model(self, request: HttpRequest, obj: NewsItem) -> None:
+        obj.audited = True
+        obj.delete()
 
 
 @admin.register(Report)
