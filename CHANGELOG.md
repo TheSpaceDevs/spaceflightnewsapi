@@ -1,6 +1,34 @@
 # CHANGELOG
 
 
+## v4.40.0 (2026-12-15)
+
+### Bug Fixes
+
+- Prevent duplicate articles when filtering by multiple launches
+  ([#3899](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3899),
+  [`91bd1db`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/91bd1db950808ba06eaabbea7538b73b06ba5d95))
+
+### Chores
+
+- **deps**: Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the package-updates group
+  ([#3901](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3901),
+  [`4522f66`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/4522f661dffdb84b13d25db0b0878affcaaf95fc))
+
+- **deps**: Bump the package-updates group with 2 updates
+  ([#3903](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3903),
+  [`1d684a7`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/1d684a7260d3c8b0e30458f63378b0bc6223926b))
+
+- **deps**: Bump the package-updates group with 4 updates
+  ([#3902](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3902),
+  [`6764775`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/67647753c913ba9160e9b5619d1f8eb60c051610))
+
+### Features
+
+- Add admin enabled setting ([#3900](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3900),
+  [`19b4982`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/19b498270292172d7b5adfd9834fdf6f83d49f49))
+
+
 ## v4.39.1 (2026-12-13)
 
 ### Bug Fixes
