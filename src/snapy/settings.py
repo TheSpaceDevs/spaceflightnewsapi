@@ -38,6 +38,8 @@ USE_X_FORWARDED_PORT = True
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", False)
 
+ADMIN_ENABLED = env.bool("ADMIN_ENABLED", True)
+
 
 if env.str("SENTRY_DSN", None):
     import sentry_sdk

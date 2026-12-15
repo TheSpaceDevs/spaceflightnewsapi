@@ -27,9 +27,6 @@ from health_check.views import HealthCheckView
 from api.views.graphql import ThrottledGraphQLView
 
 urlpatterns = [
-    # Jet URLs
-    re_path(r"^v4/jet/dashboard/", include("jet.dashboard.urls", "jet-dashboard")),  # Django JET dashboard URLS
-    re_path(r"^v4/jet/", include("jet.urls", "jet")),  # Django JET URLS
     # GraphQL URLs
     re_path(
         r"^v4/graphql/",
@@ -48,8 +45,14 @@ urlpatterns = [
             ]
         ),
     ),
-    re_path(r"admin/", admin.site.urls),
 ]
+
+if settings.ADMIN_ENABLED:
+    urlpatterns += [
+        re_path(r"^v4/jet/dashboard/", include("jet.dashboard.urls", "jet-dashboard")),
+        re_path(r"^v4/jet/", include("jet.urls", "jet")),
+        re_path(r"admin/", admin.site.urls),
+    ]
 
 if settings.DEBUG:
     from debug_toolbar.toolbar import debug_toolbar_urls  # type: ignore
