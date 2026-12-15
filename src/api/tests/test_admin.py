@@ -1,5 +1,7 @@
 """Tests the admin pages that have custom behaviour."""
 
+import importlib
+from collections.abc import Iterator
 from typing import Any
 from uuid import uuid4
 
@@ -7,7 +9,9 @@ import pytest
 from django.db import connection
 from django.test.client import Client
 from django.test.utils import CaptureQueriesContext
+from django.urls import clear_url_caches
 
+import snapy.urls
 from api.models import Article, Author, Blog, Event, Launch, NewsSite, Provider, Report
 
 FILTERS = ["launches", "events", "authors"]
@@ -160,3 +164,22 @@ def test_deleting_a_news_site_is_a_soft_delete(admin_client: Client, bulk: bool)
     for model in (Article, Blog, Report):
         assert model.objects.count() == 2
         assert list(model.objects.filter(is_deleted=True).values_list("news_site", flat=True)) == [deleted.pk]
+
+
+@pytest.fixture
+def admin_disabled(settings: Any) -> Iterator[None]:
+    settings.ADMIN_ENABLED = False
+    importlib.reload(snapy.urls)
+    clear_url_caches()
+    yield
+    settings.ADMIN_ENABLED = True
+    importlib.reload(snapy.urls)
+    clear_url_caches()
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("admin_disabled")
+def test_api_pods_can_turn_the_admin_off(admin_client: Client) -> None:
+    assert admin_client.get("/admin/").status_code == 404
+    assert admin_client.get("/v4/jet/model_lookup/").status_code == 404
+    assert admin_client.get("/v4/articles/").status_code == 200
