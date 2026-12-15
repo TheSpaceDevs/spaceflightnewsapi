@@ -137,6 +137,27 @@ def test_bulk_delete_is_a_soft_delete(admin_client: Client, model: type[Article]
     assert model.objects.count() == 3
     assert set(model.objects.filter(is_deleted=True).values_list("pk", flat=True)) == set(selected)
     assert list(items[0].authors.all()) == [author]
+    if model is not Report:
+        assert set(model.objects.filter(audited=True).values_list("pk", flat=True)) == set(selected)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("model", [Article, Blog])
+def test_deleting_one_item_marks_it_audited(admin_client: Client, model: type[Article] | type[Blog]) -> None:
+    item = model.objects.create(
+        title="Item",
+        url="https://example.com/item",
+        image_url="https://example.com/item.png",
+        news_site=NewsSite.objects.create(name="News Site"),
+        published_at="2021-01-01T00:00:00Z",
+    )
+
+    response = admin_client.post(f"/admin/api/{model._meta.model_name}/{item.pk}/delete/", {"post": "yes"})
+
+    assert response.status_code == 302
+    item.refresh_from_db()
+    assert item.is_deleted
+    assert item.audited
 
 
 @pytest.mark.django_db
