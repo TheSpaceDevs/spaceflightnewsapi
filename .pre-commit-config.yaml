@@ -39,10 +39,10 @@ repos:
       - id: commitizen-branch
         stages:
           - pre-push
-    rev: v4.20.0
+    rev: v4.20.1
 
   - repo: https://github.com/facebook/pyrefly-pre-commit
-    rev: 1.6.0.dev1
+    rev: 1.6.0.dev2
     hooks:
       - id: pyrefly-check
         name: Pyrefly (type checking)
