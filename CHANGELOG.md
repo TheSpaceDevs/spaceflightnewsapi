@@ -1,6 +1,15 @@
 # CHANGELOG
 
 
+## v4.40.2-rc.1 (2026-12-19)
+
+### Bug Fixes
+
+- Update health check configuration and add health page test
+  ([#3905](https://github.com/TheSpaceDevs/spaceflightnewsapi/pull/3905),
+  [`6a3ecd0`](https://github.com/TheSpaceDevs/spaceflightnewsapi/commit/6a3ecd017260c04ac4b69c3637f717567ebaff6d))
+
+
 ## v4.40.1 (2026-12-15)
 
 ### Bug Fixes
