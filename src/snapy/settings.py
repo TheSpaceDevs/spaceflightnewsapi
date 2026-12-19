@@ -260,13 +260,6 @@ LOGGING = {
     },
 }
 
-HEALTH_CHECK = {
-    "SUBSETS": {
-        "startup-probe": ["MigrationsHealthCheck", "DatabaseBackend", "CacheBackend"],
-        "liveness-probe": ["DatabaseBackend"],
-    },
-}
-
 GRAPHENE = {
     "SCHEMA": "snapy.schema.schema",
 }
